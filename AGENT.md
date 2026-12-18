@@ -38,5 +38,5 @@
 - [x] Step 3: App Shell + Dashboard (Home)
 - [x] Step 4: Members (table, add/edit form, Member Info) + exact Figma '+' Add overlay
 - [x] Step 5: Trainers (table, add/edit form)
-- [ ] Step 6: Membership & Payments
-- [ ] Step 7: Profile & Settings + **Final Polish**: real DB-driven frequency curve graphs on Dashboard (replacing static SVG curves)
+- [x] Step 6: Membership & Payments
+- [x] Step 7: Profile & Settings + **Final Polish**: real DB-driven frequency curve graphs on Dashboard (replacing static SVG curves)

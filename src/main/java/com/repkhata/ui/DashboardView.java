@@ -109,11 +109,10 @@ public class DashboardView extends ScrollPane {
                 "Finance",
                 "Revenue",
                 data.currency() + " " + formatNum(data.totalRevenue()),
-                "+0%",
+                computePercentBadge(data.revenueSeries()),
                 "#449F3C",
-                "/svg/curve-revenue.svg",
-                300,
-                82,
+                "#0B8400",
+                data.revenueSeries(),
                 () -> onNavigate.accept(MainShell.NavTab.MEMBERSHIP)
         );
 
@@ -121,11 +120,10 @@ public class DashboardView extends ScrollPane {
                 "Member",
                 "Trainers",
                 String.valueOf(data.activeTrainerCount()),
-                "+0%",
+                computePercentBadge(data.trainerSeries()),
                 "#00AAFF",
-                "/svg/curve-trainers.svg",
-                285,
-                50,
+                "#00AAFF",
+                data.trainerSeries(),
                 () -> onNavigate.accept(MainShell.NavTab.TRAINERS)
         );
 
@@ -133,11 +131,10 @@ public class DashboardView extends ScrollPane {
                 "Member",
                 "Active Member",
                 String.valueOf(data.activeMemberCount()),
-                "+0%",
+                computePercentBadge(data.memberSeries()),
                 "#FF9D00",
-                "/svg/curve-active.svg",
-                310,
-                82,
+                "#FF9D00",
+                data.memberSeries(),
                 () -> onNavigate.accept(MainShell.NavTab.MEMBERS)
         );
 
@@ -159,9 +156,8 @@ public class DashboardView extends ScrollPane {
             String value,
             String badgeText,
             String badgeColor,
-            String curveSvgPath,
-            double curveW,
-            double curveH,
+            String strokeColor,
+            java.util.List<Double> series,
             Runnable onClick
     ) {
         Label catLbl = new Label(category);
@@ -183,17 +179,77 @@ public class DashboardView extends ScrollPane {
         HBox valueRow = new HBox(10, valLbl, spacer, badge);
         valueRow.setAlignment(Pos.CENTER_LEFT);
 
-        Group curveSvg = SvgUtil.loadSvg(curveSvgPath, curveW, curveH, null);
-        StackPane curveWrap = new StackPane(curveSvg);
-        curveWrap.setAlignment(Pos.BOTTOM_CENTER);
-        VBox.setVgrow(curveWrap, Priority.ALWAYS);
+        javafx.scene.layout.Pane curvePane = buildRealCurvePane(series, strokeColor);
+        VBox.setVgrow(curvePane, Priority.ALWAYS);
 
-        VBox card = new VBox(4, catLbl, titleLbl, valueRow, curveWrap);
+        VBox card = new VBox(4, catLbl, titleLbl, valueRow, curvePane);
         card.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
                 + "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 12, 0, 0, 0); "
                 + "-fx-padding: 20px 22px 14px 22px; -fx-cursor: hand;");
         card.setOnMouseClicked(e -> onClick.run());
         return card;
+    }
+
+    private javafx.scene.layout.Pane buildRealCurvePane(java.util.List<Double> series, String strokeColor) {
+        javafx.scene.canvas.Canvas canvas = new javafx.scene.canvas.Canvas();
+        javafx.scene.layout.Pane pane = new javafx.scene.layout.Pane(canvas);
+        pane.setMinHeight(56);
+        canvas.widthProperty().bind(pane.widthProperty());
+        canvas.heightProperty().bind(pane.heightProperty());
+
+        Runnable redraw = () -> {
+            double w = canvas.getWidth();
+            double h = canvas.getHeight();
+            if (w <= 4 || h <= 4 || series == null || series.isEmpty()) {
+                return;
+            }
+            var gc = canvas.getGraphicsContext2D();
+            gc.clearRect(0, 0, w, h);
+
+            double max = series.stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
+            double pad = 6.0;
+            double usableH = Math.max(10.0, h - pad * 2);
+            double stepX = series.size() > 1 ? (w - pad * 2) / (series.size() - 1) : w;
+
+            gc.setStroke(javafx.scene.paint.Color.web(strokeColor));
+            gc.setLineWidth(3.0);
+            gc.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+            gc.setLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
+
+            gc.beginPath();
+            for (int i = 0; i < series.size(); i++) {
+                double x = pad + i * stepX;
+                double ratio = max > 0 ? (series.get(i) / max) : 0.0;
+                double y = (h - pad) - ratio * usableH;
+                if (i == 0) {
+                    gc.moveTo(x, y);
+                } else {
+                    gc.lineTo(x, y);
+                }
+            }
+            gc.stroke();
+        };
+
+        canvas.widthProperty().addListener((o, a, b) -> redraw.run());
+        canvas.heightProperty().addListener((o, a, b) -> redraw.run());
+        return pane;
+    }
+
+    private String computePercentBadge(java.util.List<Double> series) {
+        if (series == null || series.size() < 14) {
+            return "+0%";
+        }
+        double prev = 0;
+        double curr = 0;
+        for (int i = 0; i < 7; i++) {
+            prev += series.get(i);
+            curr += series.get(i + 7);
+        }
+        if (prev == 0) {
+            return curr > 0 ? "+100%" : "+0%";
+        }
+        long pct = Math.round(((curr - prev) / prev) * 100.0);
+        return (pct >= 0 ? "+" : "") + pct + "%";
     }
 
     private VBox buildUnpaidDuesCard(DashboardData data) {

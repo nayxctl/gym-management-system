@@ -1,27 +1,5 @@
-cat >> .gitignore << 'EOF'
-# build output
 target/
-out/
-build/
 *.class
-
-# IDE files
 .idea/
 *.iml
-.vscode/
-.settings/
-.classpath
-.project
-nbproject/private/
-
-# local database and secrets
-*.db
-*.sqlite
-*.sqlite3
-*.mv.db
-.env
-config.properties
-
-# logs
-*.log
-EOF
+.DS_Store

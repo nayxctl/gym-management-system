@@ -31,7 +31,10 @@ public final class DashboardDao {
             String companyName,
             List<TrainerSummary> trainers,
             List<ExpiredMemberSummary> expiredMembers,
-            List<UnpaidDueSummary> unpaidDues
+            List<UnpaidDueSummary> unpaidDues,
+            List<Double> revenueSeries,
+            List<Double> memberSeries,
+            List<Double> trainerSeries
     ) {}
 
     public DashboardData loadDashboard() throws SQLException {
@@ -45,6 +48,9 @@ public final class DashboardDao {
         List<TrainerSummary> trainers = new ArrayList<>();
         List<ExpiredMemberSummary> expired = new ArrayList<>();
         List<UnpaidDueSummary> dues = new ArrayList<>();
+        List<Double> revenueSeries;
+        List<Double> memberSeries;
+        List<Double> trainerSeries;
 
         try (Connection conn = DatabaseManager.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement("SELECT company_name, currency FROM settings WHERE id = 1");
@@ -138,6 +144,15 @@ public final class DashboardDao {
                     ));
                 }
             }
+        revenueSeries = loadDailySeries(conn,
+                "SELECT DATE(payment_date) AS d, COALESCE(SUM(amount_paid), 0) AS v "
+                        + "FROM payments WHERE payment_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) GROUP BY DATE(payment_date)");
+        memberSeries = loadDailySeries(conn,
+                "SELECT DATE(joining_date) AS d, COUNT(*) AS v "
+                        + "FROM members WHERE joining_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) GROUP BY DATE(joining_date)");
+        trainerSeries = loadDailySeries(conn,
+                "SELECT DATE(joining_date) AS d, COUNT(*) AS v "
+                        + "FROM trainers WHERE joining_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) GROUP BY DATE(joining_date)");
         }
 
         return new DashboardData(
@@ -150,7 +165,29 @@ public final class DashboardDao {
                 companyName,
                 trainers,
                 expired,
-                dues
+                dues,
+                revenueSeries,
+                memberSeries,
+                trainerSeries
         );
+    }
+
+    private List<Double> loadDailySeries(Connection conn, String sql) throws SQLException {
+        java.util.Map<LocalDate, Double> map = new java.util.HashMap<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Date d = rs.getDate("d");
+                if (d != null) {
+                    map.put(d.toLocalDate(), rs.getDouble("v"));
+                }
+            }
+        }
+        List<Double> series = new ArrayList<>(14);
+        LocalDate start = LocalDate.now().minusDays(13);
+        for (int i = 0; i < 14; i++) {
+            series.add(map.getOrDefault(start.plusDays(i), 0.0));
+        }
+        return series;
     }
 }

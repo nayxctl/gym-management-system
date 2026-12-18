@@ -188,9 +188,9 @@ public class MainShell extends StackPane {
             }
             case MEMBERS -> new MemberView(this::navigateTo, false);
             case TRAINERS -> new TrainerView(false);
-            case MEMBERSHIP -> buildComingSoon("Membership & Payments", "Step 6 will implement Membership plans, trainer selection, and payment processing.");
-            case SETTINGS -> buildComingSoon("Settings", "Step 7 will implement Company settings, fees, VAT, currency, backup/restore, and password change.");
-            case PROFILE -> buildComingSoonProfile();
+            case MEMBERSHIP -> new MembershipView();
+            case SETTINGS -> new SettingsView();
+            case PROFILE -> new ProfileView(onLogout);
         };
 
         contentArea.getChildren().setAll(view);
