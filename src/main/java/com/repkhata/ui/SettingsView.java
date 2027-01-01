@@ -59,10 +59,10 @@ public class SettingsView extends ScrollPane {
         setFitToWidth(true);
         setHbarPolicy(ScrollBarPolicy.NEVER);
 
-        Text t1 = new Text("App ");
-        t1.setStyle("-fx-font-size: 48px; -fx-font-weight: 700; -fx-fill: #000000;");
-        Text t2 = new Text("Settings");
-        t2.setStyle("-fx-font-size: 48px; -fx-font-weight: 200; -fx-fill: #000000;");
+        Text t1 = new Text("App");
+        t1.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 64px; -fx-fill: #000000;");
+        Text t2 = new Text(" Settings");
+        t2.setStyle("-fx-font-family: 'Google Sans Flex ExtraLight'; -fx-font-size: 64px; -fx-fill: #000000;");
         TextFlow heading = new TextFlow(t1, t2);
 
         GridPane layout = new GridPane();
@@ -85,8 +85,8 @@ public class SettingsView extends ScrollPane {
         layout.add(leftCard, 0, 0);
         layout.add(rightCard, 1, 0);
 
-        VBox root = new VBox(18, heading, layout);
-        root.setPadding(new Insets(10, 42, 24, 42));
+        VBox root = new VBox(16, heading, layout);
+        root.setPadding(new Insets(0, 48, 24, 43));
         setContent(root);
 
         loadData();
@@ -94,7 +94,7 @@ public class SettingsView extends ScrollPane {
 
     private VBox buildCompanyAndFeesCard() {
         Label secTitle = new Label("Company & Billing");
-        secTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        secTitle.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #000000;");
 
         logoPreview = new ImageView();
         logoPreview.setFitWidth(56);
@@ -106,10 +106,13 @@ public class SettingsView extends ScrollPane {
                 + "-fx-min-width: 64px; -fx-min-height: 64px;");
 
         logoPathLabel = new Label("No logo selected");
-        logoPathLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #5C5C5C;");
+        logoPathLabel.setStyle("-fx-font-family: 'Google Sans Flex Light'; -fx-font-size: 12px; -fx-text-fill: #5C5C5C;");
 
         Button uploadLogoBtn = new Button("Upload Logo");
-        uploadLogoBtn.getStyleClass().add("btn-secondary");
+        uploadLogoBtn.setGraphic(SvgUtil.loadSvg("/svg/icon-upload.svg", 16, 16, "#000000"));
+        uploadLogoBtn.setGraphicTextGap(6);
+        uploadLogoBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 13px; -fx-padding: 8px 16px; -fx-cursor: hand;");
         uploadLogoBtn.setOnAction(e -> chooseLogo());
 
         HBox logoRow = new HBox(12, logoBox, new VBox(4, uploadLogoBtn, logoPathLabel));
@@ -137,7 +140,7 @@ public class SettingsView extends ScrollPane {
         companyGrid.add(labeled("CURRENCY", currencyField), 1, 2);
 
         Label feesTitle = new Label("Membership Fees");
-        feesTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        feesTitle.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 16px; -fx-text-fill: #000000;");
 
         GridPane feesGrid = new GridPane();
         feesGrid.setHgap(12);
@@ -162,48 +165,53 @@ public class SettingsView extends ScrollPane {
 
         Button saveBtn = new Button("Save Settings");
         saveBtn.getStyleClass().add("btn-primary");
+        saveBtn.setPrefHeight(43);
         saveBtn.setOnAction(e -> saveAll());
 
         VBox card = new VBox(14, secTitle, logoRow, companyGrid, feesTitle, feesGrid, generalStatusLabel, saveBtn);
         card.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 24px;");
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 11, 0, 0, 0); -fx-padding: 24px 27px;");
         return card;
     }
 
     private VBox buildSecurityAndBackupCard() {
         Label backupTitle = new Label("Backup & Restore");
-        backupTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        backupTitle.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #000000;");
 
         Button backupBtn = new Button("Back up Data (.sql)");
         backupBtn.getStyleClass().add("btn-primary");
+        backupBtn.setPrefHeight(43);
         backupBtn.setMaxWidth(Double.MAX_VALUE);
         backupBtn.setOnAction(e -> handleBackup());
 
         Button restoreBtn = new Button("Restore Data (.sql)");
-        restoreBtn.getStyleClass().add("btn-secondary");
+        restoreBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 14px; -fx-padding: 10px 20px; -fx-cursor: hand;");
+        restoreBtn.setPrefHeight(43);
         restoreBtn.setMaxWidth(Double.MAX_VALUE);
         restoreBtn.setOnAction(e -> handleRestore());
 
         Label pwTitle = new Label("Change Password");
-        pwTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #000000; -fx-padding: 10 0 0 0;");
+        pwTitle.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #000000; -fx-padding: 10 0 0 0;");
 
         PasswordField currentPw = new PasswordField();
         currentPw.setPromptText("Current password");
-        currentPw.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 11px 16px; -fx-font-size: 13px;");
+        currentPw.getStyleClass().add("pill-input-dadada");
 
         PasswordField newPw = new PasswordField();
         newPw.setPromptText("New password");
-        newPw.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 11px 16px; -fx-font-size: 13px;");
+        newPw.getStyleClass().add("pill-input-dadada");
 
         PasswordField confirmPw = new PasswordField();
         confirmPw.setPromptText("Confirm new password");
-        confirmPw.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 11px 16px; -fx-font-size: 13px;");
+        confirmPw.getStyleClass().add("pill-input-dadada");
 
         securityStatusLabel = new Label();
         securityStatusLabel.setWrapText(true);
 
         Button changePwBtn = new Button("Update Password");
         changePwBtn.getStyleClass().add("btn-primary");
+        changePwBtn.setPrefHeight(43);
         changePwBtn.setMaxWidth(Double.MAX_VALUE);
         changePwBtn.setOnAction(e -> handleChangePassword(currentPw, newPw, confirmPw));
 
@@ -219,7 +227,7 @@ public class SettingsView extends ScrollPane {
                 changePwBtn
         );
         card.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 24px;");
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 11, 0, 0, 0); -fx-padding: 24px 27px;");
         return card;
     }
 
@@ -391,15 +399,15 @@ public class SettingsView extends ScrollPane {
 
     private VBox labeled(String labelText, javafx.scene.Node field) {
         Label lbl = new Label(labelText);
-        lbl.setStyle("-fx-font-size: 10px; -fx-font-weight: 600; -fx-text-fill: #5C5C5C; -fx-padding: 0 0 0 12px;");
+        lbl.getStyleClass().add("field-label-upper");
+        lbl.setPadding(new Insets(0, 0, 0, 12));
         return new VBox(4, lbl, field);
     }
 
     private TextField pillField(String prompt) {
         TextField tf = new TextField();
         tf.setPromptText(prompt);
-        tf.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; "
-                + "-fx-padding: 11px 16px; -fx-font-size: 13px; -fx-text-fill: #000000;");
+        tf.getStyleClass().add("pill-input-dadada");
         return tf;
     }
 }

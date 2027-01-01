@@ -77,13 +77,13 @@ public class MembershipView extends ScrollPane {
         setFitToWidth(true);
         setHbarPolicy(ScrollBarPolicy.NEVER);
 
-        VBox root = new VBox(18);
-        root.setPadding(new Insets(10, 42, 24, 42));
+        VBox root = new VBox(16);
+        root.setPadding(new Insets(0, 48, 24, 43));
 
-        Text t1 = new Text("Membership ");
-        t1.setStyle("-fx-font-size: 48px; -fx-font-weight: 700; -fx-fill: #000000;");
-        Text t2 = new Text("& Payments");
-        t2.setStyle("-fx-font-size: 48px; -fx-font-weight: 200; -fx-fill: #000000;");
+        Text t1 = new Text("Membership");
+        t1.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 64px; -fx-fill: #000000;");
+        Text t2 = new Text(" & Payments");
+        t2.setStyle("-fx-font-family: 'Google Sans Flex ExtraLight'; -fx-font-size: 64px; -fx-fill: #000000;");
         TextFlow heading = new TextFlow(t1, t2);
 
         GridPane layout = new GridPane();
@@ -115,7 +115,7 @@ public class MembershipView extends ScrollPane {
     private VBox buildLeftPaymentForm() {
         memberBox = new ComboBox<>();
         memberBox.setMaxWidth(Double.MAX_VALUE);
-        memberBox.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 6px 12px; -fx-font-size: 13px;");
+        memberBox.getStyleClass().add("pill-input-dadada");
         memberBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Member m) {
@@ -131,9 +131,9 @@ public class MembershipView extends ScrollPane {
 
         memberStatusBadge = new Label("-");
         currentExpiryLabel = new Label("Expiry: -");
-        currentExpiryLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #161716;");
+        currentExpiryLabel.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 13px; -fx-text-fill: #161716;");
         totalPaidLabel = new Label("Total Paid: -");
-        totalPaidLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #000000;");
+        totalPaidLabel.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 13px; -fx-text-fill: #000000;");
 
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
@@ -143,11 +143,11 @@ public class MembershipView extends ScrollPane {
 
         planBox = new ComboBox<>();
         planBox.setMaxWidth(Double.MAX_VALUE);
-        planBox.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 6px 12px; -fx-font-size: 13px;");
+        planBox.getStyleClass().add("pill-input-dadada");
         planBox.setOnAction(e -> recalculateOverview(true));
 
         addTrainerCheck = new CheckBox("Add Personal Trainer");
-        addTrainerCheck.setStyle("-fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #000000;");
+        addTrainerCheck.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 13px; -fx-text-fill: #000000;");
         addTrainerCheck.setOnAction(e -> {
             trainerBox.setDisable(!addTrainerCheck.isSelected());
             recalculateOverview(true);
@@ -157,7 +157,7 @@ public class MembershipView extends ScrollPane {
         trainerBox.setMaxWidth(Double.MAX_VALUE);
         trainerBox.setDisable(true);
         trainerBox.setPromptText("Select Trainer");
-        trainerBox.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 6px 12px; -fx-font-size: 13px;");
+        trainerBox.getStyleClass().add("pill-input-dadada");
         trainerBox.setOnAction(e -> recalculateOverview(true));
 
         methodGroup = new ToggleGroup();
@@ -171,9 +171,10 @@ public class MembershipView extends ScrollPane {
         methodRow.setAlignment(Pos.CENTER_LEFT);
 
         extraRefLabel = new Label("TRANSACTION ID");
-        extraRefLabel.setStyle("-fx-font-size: 10px; -fx-font-weight: 600; -fx-text-fill: #5C5C5C; -fx-padding: 0 0 0 12px;");
+        extraRefLabel.getStyleClass().add("field-label-upper");
+        extraRefLabel.setPadding(new Insets(0, 0, 0, 12));
         extraRefField = new TextField();
-        extraRefField.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 11px 16px; -fx-font-size: 13px;");
+        extraRefField.getStyleClass().add("pill-input-dadada");
         extraRefBox = new VBox(4, extraRefLabel, extraRefField);
         extraRefBox.setVisible(false);
         extraRefBox.setManaged(false);
@@ -189,13 +190,14 @@ public class MembershipView extends ScrollPane {
 
         amountPaidField = new TextField();
         amountPaidField.setPromptText("Enter amount paid");
-        amountPaidField.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 11px 16px; -fx-font-size: 13px;");
+        amountPaidField.getStyleClass().add("pill-input-dadada");
 
         feedbackLabel = new Label();
         feedbackLabel.setWrapText(true);
 
         Button confirmBtn = new Button("Confirm Payment");
         confirmBtn.getStyleClass().add("btn-primary");
+        confirmBtn.setPrefHeight(43);
         confirmBtn.setMaxWidth(Double.MAX_VALUE);
         confirmBtn.setOnAction(e -> handleConfirmPayment());
 
@@ -212,7 +214,7 @@ public class MembershipView extends ScrollPane {
                 confirmBtn
         );
         card.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 24px;");
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 11, 0, 0, 0); -fx-padding: 24px 27px;");
         return card;
     }
 
@@ -227,11 +229,11 @@ public class MembershipView extends ScrollPane {
 
     private String styleToggle(boolean selected, String activeColor) {
         if (selected) {
-            return "-fx-background-color: " + activeColor + "; -fx-text-fill: #FFFFFF; -fx-background-radius: 20px; "
-                    + "-fx-font-size: 12px; -fx-font-weight: 700; -fx-padding: 8px 14px; -fx-cursor: hand;";
+            return "-fx-background-color: " + activeColor + "; -fx-text-fill: #FFFFFF; -fx-background-radius: 30px; "
+                    + "-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 12px; -fx-padding: 9px 16px; -fx-cursor: hand;";
         }
-        return "-fx-background-color: #E6E6E6; -fx-text-fill: #161716; -fx-background-radius: 20px; "
-                + "-fx-font-size: 12px; -fx-font-weight: 600; -fx-padding: 8px 14px; -fx-cursor: hand;";
+        return "-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 12px; -fx-padding: 9px 16px; -fx-cursor: hand;";
     }
 
     private void updateMethodExtraField(String method) {
@@ -254,7 +256,7 @@ public class MembershipView extends ScrollPane {
 
     private VBox buildRightPriceOverview() {
         Label ovHeading = new Label("Price Overview");
-        ovHeading.setStyle("-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        ovHeading.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #000000;");
 
         ovPlanLabel = new Label("-");
         ovPlanPriceLabel = new Label("-");
@@ -262,9 +264,9 @@ public class MembershipView extends ScrollPane {
         ovSubtotalLabel = new Label("-");
         ovVatLabel = new Label("-");
         ovTotalDueLabel = new Label("-");
-        ovTotalDueLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: 700; -fx-text-fill: #00AAFF;");
+        ovTotalDueLabel.setStyle("-fx-font-family: 'Google Sans Flex'; -fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #00AAFF;");
         ovNewExpiryLabel = new Label("-");
-        ovNewExpiryLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        ovNewExpiryLabel.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 14px; -fx-text-fill: #000000;");
 
         VBox rows = new VBox(10,
                 overviewRow("Plan ID", ovPlanLabel),
@@ -279,13 +281,13 @@ public class MembershipView extends ScrollPane {
         rows.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16px; -fx-padding: 18px;");
 
         Label histHeading = new Label("Payment History");
-        histHeading.setStyle("-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #000000;");
+        histHeading.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 16px; -fx-text-fill: #000000;");
 
-        historyListBox = new VBox(8);
+        historyListBox = new VBox(6);
 
         VBox card = new VBox(14, ovHeading, rows, histHeading, historyListBox);
         card.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 24px;");
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 11, 0, 0, 0); -fx-padding: 24px 27px;");
         return card;
     }
 
@@ -485,7 +487,8 @@ public class MembershipView extends ScrollPane {
 
     private VBox labeled(String labelText, javafx.scene.Node field) {
         Label lbl = new Label(labelText);
-        lbl.setStyle("-fx-font-size: 10px; -fx-font-weight: 600; -fx-text-fill: #5C5C5C; -fx-padding: 0 0 0 12px;");
+        lbl.getStyleClass().add("field-label-upper");
+        lbl.setPadding(new Insets(0, 0, 0, 12));
         return new VBox(4, lbl, field);
     }
 

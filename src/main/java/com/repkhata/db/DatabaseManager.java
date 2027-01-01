@@ -71,6 +71,7 @@ public final class DatabaseManager {
 
         try (Connection conn = getConnection()) {
             runSchemaSql(conn);
+            ensureColumnExists(conn, "trainers", "photo_path", "VARCHAR(255)");
             connected = true;
             lastError = null;
             return true;
@@ -78,6 +79,16 @@ public final class DatabaseManager {
             connected = false;
             lastError = e.getMessage();
             return false;
+        }
+    }
+
+    private static void ensureColumnExists(Connection conn, String table, String column, String definition) throws SQLException {
+        try (var rs = conn.getMetaData().getColumns(conn.getCatalog(), null, table, column)) {
+            if (!rs.next()) {
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.execute("ALTER TABLE `" + table + "` ADD COLUMN `" + column + "` " + definition);
+                }
+            }
         }
     }
 

@@ -6,12 +6,15 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -33,17 +36,18 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Trainers table + Add/Edit Trainer screen matching Figma (#19:512) and CONTEXT.md.
+ * Trainers table (#19:512) and Add/Edit Trainer Info matching Figma and CONTEXT.md.
  */
 public class TrainerView extends StackPane {
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd-MMM-yyyy");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH);
     private final TrainerDao trainerDao = new TrainerDao();
 
     private TableView<Trainer> table;
     private TextField searchField;
-    private ComboBox<String> statusFilter;
+    private String currentFilter = "All";
     private Label feedbackLabel;
 
     public TrainerView(boolean startInAddMode) {
@@ -56,32 +60,57 @@ public class TrainerView extends StackPane {
     }
 
     public void showTable() {
-        Text boldPart = new Text("Trainer ");
-        boldPart.setStyle("-fx-font-size: 48px; -fx-font-weight: 700; -fx-fill: #000000;");
-        Text lightPart = new Text("Table");
-        lightPart.setStyle("-fx-font-size: 48px; -fx-font-weight: 200; -fx-fill: #000000;");
+        Text boldPart = new Text("Trainer");
+        boldPart.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 64px; -fx-fill: #000000;");
+        Text lightPart = new Text(" Table");
+        lightPart.setStyle("-fx-font-family: 'Google Sans Flex ExtraLight'; -fx-font-size: 64px; -fx-fill: #000000;");
         TextFlow title = new TextFlow(boldPart, lightPart);
 
         searchField = new TextField();
-        searchField.setPromptText("Search by Trainer ID, name, specialty, or phone...");
-        searchField.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 30px; "
-                + "-fx-padding: 10px 18px; -fx-font-size: 13px; -fx-min-width: 260px;");
+        searchField.setPromptText("Search Trainer");
+        searchField.getStyleClass().add("search-pill-input");
+        HBox.setHgrow(searchField, Priority.ALWAYS);
         searchField.textProperty().addListener((obs, o, n) -> loadTrainers());
 
-        statusFilter = new ComboBox<>(FXCollections.observableArrayList("All", "Active", "Inactive"));
-        statusFilter.setValue("All");
-        statusFilter.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 30px; -fx-padding: 4px 10px;");
-        statusFilter.setOnAction(e -> loadTrainers());
+        HBox searchBox = new HBox(10,
+                SvgUtil.loadSvg("/svg/icon-search.svg", 18, 18, "#000000"),
+                searchField
+        );
+        searchBox.setAlignment(Pos.CENTER_LEFT);
+        searchBox.getStyleClass().add("search-pill-box");
+        searchBox.setPrefWidth(394);
+        searchBox.setMaxWidth(394);
+
+        Button filterBtn = new Button();
+        filterBtn.setGraphic(SvgUtil.loadSvg("/svg/icon-filter.svg", 18, 18, "#000000"));
+        filterBtn.getStyleClass().add("filter-pill-btn");
+
+        ContextMenu filterMenu = new ContextMenu();
+        for (String opt : List.of("All", "Active", "Inactive")) {
+            MenuItem mi = new MenuItem("Filter: " + opt);
+            mi.setOnAction(e -> {
+                currentFilter = opt;
+                loadTrainers();
+            });
+            filterMenu.getItems().add(mi);
+        }
+        filterBtn.setOnAction(e -> filterMenu.show(filterBtn, javafx.geometry.Side.BOTTOM, 0, 6));
 
         Button addBtn = new Button("+ Add Trainer");
         addBtn.getStyleClass().add("btn-primary");
+        addBtn.setPrefHeight(36);
+        addBtn.setStyle("-fx-background-color: #00C8FF; -fx-text-fill: #FFFFFF; -fx-background-radius: 68px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 13px; -fx-padding: 6px 18px; -fx-cursor: hand;");
         addBtn.setOnAction(e -> showTrainerForm(null));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox toolbar = new HBox(12, title, spacer, searchField, statusFilter, addBtn);
-        toolbar.setAlignment(Pos.CENTER_LEFT);
+        HBox rightControls = new HBox(6, searchBox, filterBtn, addBtn);
+        rightControls.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox toolbar = new HBox(12, title, spacer, rightControls);
+        toolbar.setAlignment(Pos.BOTTOM_LEFT);
 
         feedbackLabel = new Label();
         feedbackLabel.setWrapText(true);
@@ -89,13 +118,8 @@ public class TrainerView extends StackPane {
         table = buildTable();
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        VBox tableCard = new VBox(table);
-        tableCard.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 14px;");
-        VBox.setVgrow(tableCard, Priority.ALWAYS);
-
-        VBox container = new VBox(14, toolbar, feedbackLabel, tableCard);
-        container.setPadding(new Insets(10, 42, 16, 42));
+        VBox container = new VBox(8, toolbar, feedbackLabel, table);
+        container.setPadding(new Insets(0, 48, 12, 43));
         getChildren().setAll(container);
         Motion.enterUp(container);
         loadTrainers();
@@ -104,7 +128,8 @@ public class TrainerView extends StackPane {
     private TableView<Trainer> buildTable() {
         TableView<Trainer> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        tv.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        tv.setFixedCellSize(60);
+        tv.getStyleClass().add("figma-table");
 
         tv.setRowFactory(t -> {
             TableRow<Trainer> row = new TableRow<>();
@@ -117,20 +142,49 @@ public class TrainerView extends StackPane {
         });
 
         tv.getColumns().addAll(
-                col("Trainer ID", t -> t.getTrainerCode(), 90),
-                col("Name", t -> t.getName(), 140),
-                col("Gender", t -> nvl(t.getGender()), 70),
-                col("Email", t -> nvl(t.getEmail()), 150),
-                col("Phone", t -> nvl(t.getPhone()), 115),
-                col("DOB", t -> t.getDateOfBirth() != null ? t.getDateOfBirth().format(DATE_FMT) : "-", 95),
-                col("Specialty", t -> nvl(t.getSpecialty()), 110),
-                col("Shift", t -> nvl(t.getShift()), 85),
-                col("Joined", t -> t.getJoiningDate() != null ? t.getJoiningDate().format(DATE_FMT) : "-", 95),
-                col("Monthly Fee", t -> t.getMonthlyFee() != null ? t.getMonthlyFee().stripTrailingZeros().toPlainString() : "0", 90),
+                trainerNameCol(),
+                col("TRAINER ID", Trainer::getTrainerCode, 86),
+                col("GENDER", t -> nvl(t.getGender()), 66),
+                col("EMAIL", t -> nvl(t.getEmail()), 140),
+                col("PHONE NUMBER", t -> nvl(t.getPhone()), 118),
+                col("DATE OF BIRTH", t -> t.getDateOfBirth() != null ? t.getDateOfBirth().format(DATE_FMT).toUpperCase(Locale.ENGLISH) : "-", 96),
+                col("SPECIALTY", t -> nvl(t.getSpecialty()), 104),
+                col("SHIFT", t -> nvl(t.getShift()), 78),
+                col("JOINING DATE", t -> t.getJoiningDate() != null ? t.getJoiningDate().format(DATE_FMT).toUpperCase(Locale.ENGLISH) : "-", 96),
+                col("TRAINER FEE", t -> t.getMonthlyFee() != null ? t.getMonthlyFee().stripTrailingZeros().toPlainString() : "0", 88),
                 statusCol(),
                 actionsCol()
         );
         return tv;
+    }
+
+    private TableColumn<Trainer, String> trainerNameCol() {
+        TableColumn<Trainer, String> c = new TableColumn<>("TRAINER NAME");
+        c.setMinWidth(195);
+        c.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getName()));
+        c.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    Trainer t = getTableView().getItems().get(getIndex());
+                    StackPane avatar = avatarNode(t.getPhotoPath(), 37, "#FFFFFF");
+
+                    TextFlow nameFlow = buildSplitName(t.getName(), 16);
+                    nameFlow.setMaxHeight(Region.USE_PREF_SIZE);
+
+                    HBox box = new HBox(9, avatar, nameFlow);
+                    box.setAlignment(Pos.CENTER_LEFT);
+                    box.setMaxHeight(Region.USE_PREF_SIZE);
+                    setGraphic(box);
+                    setText(null);
+                }
+            }
+        });
+        return c;
     }
 
     private TableColumn<Trainer, String> col(String header, java.util.function.Function<Trainer, String> extractor, double minW) {
@@ -141,8 +195,8 @@ public class TrainerView extends StackPane {
     }
 
     private TableColumn<Trainer, String> statusCol() {
-        TableColumn<Trainer, String> c = new TableColumn<>("Status");
-        c.setMinWidth(82);
+        TableColumn<Trainer, String> c = new TableColumn<>("STATUS");
+        c.setMinWidth(76);
         c.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getStatus()));
         c.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -152,9 +206,11 @@ public class TrainerView extends StackPane {
                     setGraphic(null);
                     setText(null);
                 } else {
-                    Label badge = new Label(item);
-                    badge.getStyleClass().add("Active".equalsIgnoreCase(item) ? "badge-ok" : "badge-danger");
-                    setGraphic(badge);
+                    Label lbl = new Label(item.toUpperCase(Locale.ENGLISH));
+                    boolean active = "Active".equalsIgnoreCase(item);
+                    lbl.setStyle("-fx-font-family: 'Google Sans Flex Light'; -fx-font-size: 14px; "
+                            + "-fx-text-fill: " + (active ? "#0B8400" : "#FF0000") + ";");
+                    setGraphic(lbl);
                     setText(null);
                 }
             }
@@ -163,16 +219,18 @@ public class TrainerView extends StackPane {
     }
 
     private TableColumn<Trainer, Void> actionsCol() {
-        TableColumn<Trainer, Void> c = new TableColumn<>("Actions");
-        c.setMinWidth(130);
+        TableColumn<Trainer, Void> c = new TableColumn<>("ACTIONS");
+        c.setMinWidth(105);
         c.setCellFactory(col -> new TableCell<>() {
-            private final Button editBtn = new Button("Edit");
+            private final Button editBtn = new Button("Info");
             private final Button delBtn = new Button("Del");
             private final HBox box = new HBox(6, editBtn, delBtn);
 
             {
-                editBtn.setStyle("-fx-background-color: #00C8FF; -fx-text-fill: #FFFFFF; -fx-background-radius: 12px; -fx-font-size: 11px; -fx-padding: 4px 10px; -fx-cursor: hand;");
-                delBtn.setStyle("-fx-background-color: #E6E6E6; -fx-text-fill: #FF0000; -fx-background-radius: 12px; -fx-font-size: 11px; -fx-padding: 4px 10px; -fx-cursor: hand;");
+                editBtn.setStyle("-fx-background-color: #00C8FF; -fx-text-fill: #FFFFFF; -fx-background-radius: 12px; "
+                        + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 11px; -fx-padding: 4px 10px; -fx-cursor: hand;");
+                delBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #FF0000; -fx-background-radius: 12px; "
+                        + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 11px; -fx-padding: 4px 10px; -fx-cursor: hand;");
                 box.setAlignment(Pos.CENTER_LEFT);
 
                 editBtn.setOnAction(e -> {
@@ -197,10 +255,9 @@ public class TrainerView extends StackPane {
     private void loadTrainers() {
         try {
             String query = searchField != null ? searchField.getText() : "";
-            String filter = statusFilter != null ? statusFilter.getValue() : "All";
             List<Trainer> all = trainerDao.findAll(query);
             List<Trainer> filtered = all.stream()
-                    .filter(t -> "All".equals(filter) || filter.equalsIgnoreCase(t.getStatus()))
+                    .filter(t -> "All".equals(currentFilter) || currentFilter.equalsIgnoreCase(t.getStatus()))
                     .toList();
             table.setItems(FXCollections.observableArrayList(filtered));
             feedbackLabel.setText("");
@@ -231,14 +288,15 @@ public class TrainerView extends StackPane {
     public void showTrainerForm(Trainer existing) {
         boolean isEdit = existing != null;
 
-        Text t1 = new Text(isEdit ? "Trainer " : "Add ");
-        t1.setStyle("-fx-font-size: 46px; -fx-font-weight: 700; -fx-fill: #000000;");
-        Text t2 = new Text(isEdit ? "Info" : "Trainer");
-        t2.setStyle("-fx-font-size: 46px; -fx-font-weight: 200; -fx-fill: #000000;");
+        Text t1 = new Text(isEdit ? "Trainer" : "Add");
+        t1.setStyle("-fx-font-family: 'Google Sans Flex Light'; -fx-font-size: 64px; -fx-fill: #000000;");
+        Text t2 = new Text(isEdit ? " Info" : " Trainer");
+        t2.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: 64px; -fx-fill: #000000;");
         TextFlow heading = new TextFlow(t1, t2);
 
         Button backBtn = new Button("← Back to Table");
-        backBtn.getStyleClass().add("btn-secondary");
+        backBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 14px; -fx-padding: 10px 20px; -fx-cursor: hand;");
         backBtn.setOnAction(e -> showTable());
 
         Region spacer = new Region();
@@ -257,10 +315,56 @@ public class TrainerView extends StackPane {
             }
         }
 
+        final String[] selectedPhotoPath = { isEdit ? existing.getPhotoPath() : null };
+        StackPane bigAvatar = avatarNode(selectedPhotoPath[0], 85, "#DADADA");
+        bigAvatar.setStyle(bigAvatar.getStyle() + " -fx-cursor: hand;");
+
+        StackPane profileNameHolder = new StackPane(buildSplitName(isEdit ? existing.getName() : "New Trainer", 32));
+        profileNameHolder.setAlignment(Pos.CENTER_LEFT);
+        Label profileSub = new Label(isEdit ? nvl(existing.getEmail()) + " • " + trainerCode : trainerCode);
+        profileSub.setStyle("-fx-font-family: 'Google Sans Flex Light'; -fx-font-size: 20px; -fx-text-fill: #000000;");
+
+        Button uploadPhotoBtn = new Button("Upload Photo");
+        uploadPhotoBtn.setGraphic(SvgUtil.loadSvg("/svg/icon-upload.svg", 16, 16, "#000000"));
+        uploadPhotoBtn.setGraphicTextGap(6);
+        uploadPhotoBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 12px; -fx-padding: 6px 14px; -fx-cursor: hand;");
+
+        final String codeForPhoto = trainerCode;
+        Runnable pickPhoto = () -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle("Select Trainer Photo");
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(
+                    "Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"));
+            java.io.File chosen = fc.showOpenDialog(getScene() != null ? getScene().getWindow() : null);
+            if (chosen != null) {
+                String stored = storeTrainerPhoto(chosen, codeForPhoto);
+                if (stored != null) {
+                    selectedPhotoPath[0] = stored;
+                    StackPane updated = avatarNode(stored, 85, "#DADADA");
+                    bigAvatar.getChildren().setAll(updated.getChildren());
+                }
+            }
+        };
+        bigAvatar.setOnMouseClicked(e -> pickPhoto.run());
+        uploadPhotoBtn.setOnAction(e -> pickPhoto.run());
+
+        VBox profileText = new VBox(4, profileNameHolder, profileSub, uploadPhotoBtn);
+        profileText.setAlignment(Pos.CENTER_LEFT);
+
+        HBox profileHeader = new HBox(14, bigAvatar, profileText);
+        profileHeader.setAlignment(Pos.CENTER_LEFT);
+        profileHeader.setPadding(new Insets(12, 0, 12, 0));
+
         TextField idField = pillField("Auto-generated", trainerCode);
         idField.setEditable(false);
 
         TextField nameField = pillField("Full name", isEdit ? existing.getName() : "");
+        nameField.textProperty().addListener((obs, o, n) -> {
+            String display = (n == null || n.isBlank()) ? "New Trainer" : n.trim();
+            profileNameHolder.getChildren().setAll(buildSplitName(display, 32));
+        });
+
         ComboBox<String> genderBox = pillCombo(List.of("Male", "Female", "Other"), isEdit ? existing.getGender() : "Male");
         TextField emailField = pillField("trainer@example.com", isEdit ? nvlEmpty(existing.getEmail()) : "");
         TextField phoneField = pillField("+880 1...", isEdit ? existing.getPhone() : "");
@@ -276,7 +380,7 @@ public class TrainerView extends StackPane {
 
         GridPane grid = new GridPane();
         grid.setHgap(18);
-        grid.setVgap(14);
+        grid.setVgap(18);
         for (int i = 0; i < 3; i++) {
             ColumnConstraints cc = new ColumnConstraints();
             cc.setPercentWidth(100.0 / 3.0);
@@ -284,29 +388,32 @@ public class TrainerView extends StackPane {
             grid.getColumnConstraints().add(cc);
         }
 
-        grid.add(labeled("TRAINER ID", idField), 0, 0);
-        grid.add(labeled("NAME *", nameField), 1, 0);
-        grid.add(labeled("GENDER *", genderBox), 2, 0);
+        grid.add(labeled("TRAINER NAME *", nameField), 0, 0);
+        grid.add(labeled("TRAINER ID", idField), 1, 0);
+        grid.add(labeled("PHONE NUMBER *", phoneField), 2, 0);
 
         grid.add(labeled("EMAIL", emailField), 0, 1);
-        grid.add(labeled("PHONE NUMBER *", phoneField), 1, 1);
-        grid.add(labeled("DATE OF BIRTH", dobPicker), 2, 1);
+        grid.add(labeled("GENDER *", genderBox), 1, 1);
+        grid.add(labeled("SHIFT *", shiftBox), 2, 1);
 
         grid.add(labeled("SPECIALTY", specialtyField), 0, 2);
-        grid.add(labeled("SHIFT *", shiftBox), 1, 2);
-        grid.add(labeled("JOINING DATE *", joinPicker), 2, 2);
+        grid.add(labeled("TRAINER FEE (MONTHLY) *", feeField), 1, 2);
+        grid.add(labeled("STATUS *", statusBox), 2, 2);
 
-        grid.add(labeled("TRAINER FEE (MONTHLY) *", feeField), 0, 3);
-        grid.add(labeled("STATUS *", statusBox), 1, 3);
+        grid.add(labeled("DATE OF BIRTH", dobPicker), 0, 3);
+        grid.add(labeled("JOINING DATE *", joinPicker), 1, 3);
 
         Label errorLbl = new Label();
         errorLbl.getStyleClass().add("auth-error");
 
         Button saveBtn = new Button(isEdit ? "Save Changes" : "Save Trainer");
         saveBtn.getStyleClass().add("btn-primary");
+        saveBtn.setPrefHeight(43);
 
         Button cancelBtn = new Button("Cancel");
-        cancelBtn.getStyleClass().add("btn-secondary");
+        cancelBtn.setStyle("-fx-background-color: #DADADA; -fx-text-fill: #000000; -fx-background-radius: 30px; "
+                + "-fx-font-family: 'Google Sans Flex'; -fx-font-size: 14px; -fx-padding: 10px 24px; -fx-cursor: hand;");
+        cancelBtn.setPrefHeight(43);
         cancelBtn.setOnAction(e -> showTable());
 
         saveBtn.setOnAction(e -> {
@@ -342,6 +449,7 @@ public class TrainerView extends StackPane {
             t.setJoiningDate(joinPicker.getValue());
             t.setMonthlyFee(fee);
             t.setStatus(statusBox.getValue());
+            t.setPhotoPath(selectedPhotoPath[0]);
 
             try {
                 if (isEdit) {
@@ -358,12 +466,8 @@ public class TrainerView extends StackPane {
         HBox actions = new HBox(12, saveBtn, cancelBtn);
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        VBox formCard = new VBox(16, grid, errorLbl, actions);
-        formCard.setStyle("-fx-background-color: #F2F2F2; -fx-background-radius: 20px; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 14, 0, 0, 2); -fx-padding: 24px;");
-
-        VBox wrapper = new VBox(16, header, formCard);
-        wrapper.setPadding(new Insets(10, 42, 24, 42));
+        VBox wrapper = new VBox(10, header, profileHeader, grid, errorLbl, actions);
+        wrapper.setPadding(new Insets(0, 48, 24, 43));
 
         ScrollPane scroll = new ScrollPane(wrapper);
         scroll.getStyleClass().add("scroll-pane-clean");
@@ -374,17 +478,72 @@ public class TrainerView extends StackPane {
         Motion.enterUp(wrapper);
     }
 
-    private VBox labeled(String labelText, javafx.scene.Node field) {
+    private StackPane avatarNode(String photoPath, double size, String bgHex) {
+        StackPane box = new StackPane();
+        box.setStyle("-fx-background-color: " + bgHex + "; -fx-background-radius: 999px; "
+                + "-fx-min-width: " + size + "px; -fx-min-height: " + size + "px; "
+                + "-fx-max-width: " + size + "px; -fx-max-height: " + size + "px;");
+
+        if (photoPath != null && !photoPath.isBlank()) {
+            java.io.File f = new java.io.File(photoPath);
+            if (f.exists() && f.isFile()) {
+                javafx.scene.image.Image img = new javafx.scene.image.Image(f.toURI().toString(), size, size, false, true);
+                javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(img);
+                iv.setFitWidth(size);
+                iv.setFitHeight(size);
+                iv.setPreserveRatio(false);
+                iv.setClip(new javafx.scene.shape.Circle(size / 2.0, size / 2.0, size / 2.0));
+                box.getChildren().add(iv);
+                return box;
+            }
+        }
+
+        double iconSize = Math.round(size * 0.48);
+        box.getChildren().add(SvgUtil.loadSvg("/svg/icon-trainers.svg", iconSize, iconSize, "#7C7C7C"));
+        return box;
+    }
+
+    private String storeTrainerPhoto(java.io.File source, String trainerCode) {
+        try {
+            java.nio.file.Path dir = java.nio.file.Path.of(System.getProperty("user.home"), ".repkhata", "uploads", "trainers");
+            java.nio.file.Files.createDirectories(dir);
+            String name = source.getName();
+            int dot = name.lastIndexOf('.');
+            String ext = dot >= 0 ? name.substring(dot) : ".png";
+            java.nio.file.Path dest = dir.resolve(trainerCode + "-" + System.currentTimeMillis() + ext);
+            java.nio.file.Files.copy(source.toPath(), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return dest.toAbsolutePath().toString();
+        } catch (Exception ex) {
+            return source.getAbsolutePath();
+        }
+    }
+
+    private TextFlow buildSplitName(String fullName, int sizePx) {
+        if (fullName == null || fullName.isBlank()) {
+            return new TextFlow(new Text("Unknown"));
+        }
+        String[] parts = fullName.trim().split("\\s+", 2);
+        Text first = new Text(parts[0]);
+        first.setStyle("-fx-font-family: 'Google Sans Flex SemiBold'; -fx-font-size: " + sizePx + "px; -fx-fill: #000000;");
+        if (parts.length == 1) {
+            return new TextFlow(first);
+        }
+        Text rest = new Text(" " + parts[1]);
+        rest.setStyle("-fx-font-family: 'Google Sans Flex Light'; -fx-font-size: " + sizePx + "px; -fx-fill: #000000;");
+        return new TextFlow(first, rest);
+    }
+
+    private VBox labeled(String labelText, Node field) {
         Label lbl = new Label(labelText);
-        lbl.setStyle("-fx-font-size: 10px; -fx-font-weight: 600; -fx-text-fill: #5C5C5C; -fx-padding: 0 0 0 12px;");
+        lbl.getStyleClass().add("field-label-upper");
+        lbl.setPadding(new Insets(0, 0, 0, 12));
         return new VBox(4, lbl, field);
     }
 
     private TextField pillField(String prompt, String value) {
         TextField tf = new TextField(value != null ? value : "");
         tf.setPromptText(prompt);
-        tf.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; "
-                + "-fx-padding: 11px 16px; -fx-font-size: 13px; -fx-text-fill: #000000;");
+        tf.getStyleClass().add("pill-input-dadada");
         return tf;
     }
 
@@ -392,14 +551,14 @@ public class TrainerView extends StackPane {
         ComboBox<String> cb = new ComboBox<>(FXCollections.observableArrayList(items));
         cb.setValue(selected);
         cb.setMaxWidth(Double.MAX_VALUE);
-        cb.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 5px 10px; -fx-font-size: 13px;");
+        cb.getStyleClass().add("pill-input-dadada");
         return cb;
     }
 
     private DatePicker pillDate(LocalDate value) {
         DatePicker dp = new DatePicker(value);
         dp.setMaxWidth(Double.MAX_VALUE);
-        dp.setStyle("-fx-background-color: #E6E6E6; -fx-background-radius: 30px; -fx-padding: 5px 10px; -fx-font-size: 13px;");
+        dp.getStyleClass().add("pill-input-dadada");
         return dp;
     }
 

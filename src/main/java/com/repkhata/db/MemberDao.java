@@ -54,8 +54,8 @@ public final class MemberDao {
     }
 
     public void insert(Member m) throws SQLException {
-        String sql = "INSERT INTO members (member_code, name, gender, date_of_birth, phone, blood_group, height, weight, shift, joining_date) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO members (member_code, name, gender, date_of_birth, phone, blood_group, height, weight, shift, joining_date, photo_path) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, m.getMemberCode());
@@ -72,6 +72,7 @@ public final class MemberDao {
             ps.setString(8, m.getWeight());
             ps.setString(9, m.getShift());
             ps.setDate(10, Date.valueOf(m.getJoiningDate()));
+            ps.setString(11, m.getPhotoPath());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -82,7 +83,7 @@ public final class MemberDao {
     }
 
     public void update(Member m) throws SQLException {
-        String sql = "UPDATE members SET name=?, gender=?, date_of_birth=?, phone=?, blood_group=?, height=?, weight=?, shift=?, joining_date=? "
+        String sql = "UPDATE members SET name=?, gender=?, date_of_birth=?, phone=?, blood_group=?, height=?, weight=?, shift=?, joining_date=?, photo_path=? "
                 + "WHERE id=?";
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -99,7 +100,8 @@ public final class MemberDao {
             ps.setString(7, m.getWeight());
             ps.setString(8, m.getShift());
             ps.setDate(9, Date.valueOf(m.getJoiningDate()));
-            ps.setInt(10, m.getId());
+            ps.setString(10, m.getPhotoPath());
+            ps.setInt(11, m.getId());
             ps.executeUpdate();
         }
     }

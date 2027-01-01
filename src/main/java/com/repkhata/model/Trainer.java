@@ -19,6 +19,7 @@ public class Trainer {
     private LocalDate joiningDate;
     private BigDecimal monthlyFee;
     private String status;
+    private String photoPath;
 
     public int getId() {
         return id;
@@ -114,6 +115,14 @@ public class Trainer {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 
     @Override

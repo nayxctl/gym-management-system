@@ -65,6 +65,37 @@ Source Figma file: `UsYPh9ERhpYbWzeA0neWaI` (`RepKhata`, `Page 1`)
 5. **Member (`#19:29`):** Search/filter + Members table + Add/Edit member form. *(Per `CONTEXT.md`: add `Member ID` column, replace `Membership ID` with `Plan ID`, add `Shift` to form and table.)*
 6. **Trainer (`#19:512`):** Trainers table + Add/Edit trainer form (`Trainer ID`, `Name`, `Gender`, `Email`, `Phone`, `DOB`, `Specialty`, `Shift`, `Joining date`, `Trainer fee`, `Status`; no salary field).
 7. **membership (`#21:754`):** Left side: member selector, status/expiry/total paid, duration dropdown (`30/90/180/365`), trainer toggle & dropdown, amount paid, payment method (`Cash`, `bKash`, `Nagad`, `Card` last 4 digits), confirm button. Right side: **Price Overview** card.
-8. **Member Info (`#28:751`, `#30:1112`):** Detailed view/modal for an individual member's profile, membership, and payment info.
+8. **Member Info (`#28:751`, `#30:1112`):** Detailed view/form for an individual member's profile and fields directly on `#EDEDED` canvas.
 9. **Profile (`#28:320`):** User avatar, name, username, email, phone number, company, position, and **Log out** button.
 10. **Settings (`#31:1290`):** Company logo upload, company name, phone, address, membership fees, VAT %, currency, backup & restore data, change password.
+
+## 6. Exact Screen Specs (Revisited)
+
+### JavaFX Font Family Mapping (Static TTFs)
+JavaFX does not map numeric `-fx-font-weight` (`100`, `200`, `300`, `600`) to static TTFs reliably; use the exact font family names registered by `Font.loadFont`:
+- `100` Thin → `"Google Sans Flex Thin"` (`GoogleSansFlex-Thin.ttf`)
+- `200` ExtraLight → `"Google Sans Flex ExtraLight"` (`GoogleSansFlex-ExtraLight.ttf`)
+- `300` Light → `"Google Sans Flex Light"` (`GoogleSansFlex-Light.ttf`)
+- `400` Regular → `"Google Sans Flex"` (`GoogleSansFlex-Regular.ttf`)
+- `600` SemiBold → `"Google Sans Flex SemiBold"` (`GoogleSansFlex-SemiBold.ttf`)
+- `700` Bold → `"Google Sans Flex"` with `-fx-font-weight: bold` (`GoogleSansFlex-Bold.ttf`)
+
+### Member Table (`#19:29`, 1450×878)
+- **Title (`#19:242`):** `x: 43, y: 92` — `"Member"` (`64px` SemiBold) + `" Table"` (`64px` ExtraLight), `#000000`.
+- **Search (`#26:2`):** `x: 946, y: 204`, `394×36`, `padding: 6px 16px`, `gap: 10px`, fill `#DEDEDE`, `borderRadius: 68px`, `24×24` icon + `"Search Member"` (`12px` Regular `#000000`).
+- **Filter (`#26:3`):** `x: 1346, y: 204`, `36×36`, fill `#DEDEDE`, `borderRadius: 43px`, filter icon.
+- **No outer card** — table rows sit directly on `#EDEDED`.
+- **Column Headers (`#19:243`):** `x: 64, y: 263`, `10px` Light UPPERCASE `#5C5C5C`. *(Per `CONTEXT.md`: include `MEMBER ID`, `SHIFT`, and `PLAN ID` instead of `MEMBERSHIP ID`.)*
+- **Rows (`#19:181`):** `x: 50, y: 284`, `width: 1353`, `gap: 5px` between rows, fill `#E6E6E6`, `borderRadius: 4px`, `padding: 2px 0px`:
+  - Avatar: `37×37` circular (`borderRadius: 18.5px`) at `x: 11, y: 7`.
+  - Name: `16px` (`SemiBold` first word + `Light` rest) at `x: 57, y: 10`; subtitle (`10px` Light) at `x: 57, y: 28`.
+  - Data cells: `14px` Light `#000000`; Status: `14px` Light (`#0B8400` Active / `#FF0000` Inactive/Expired).
+
+### Add New Member / Member Info (`#28:751`, 1450×878)
+- **Title (`#28:759`):** `x: 43, y: 92` — `"Add"` (`64px` Light) + `" Member"` (`64px` SemiBold) (or `"Member"` + `" Info"`).
+- **Profile Header (`#28:762`):** `x: 36, y: 205` — `85×85` circular avatar (`borderRadius: 62px`), `32px` split `SemiBold`/`Light` name, `20px` Light subtitle (`x: 110`).
+- **No outer card** — pill inputs sit directly on `#EDEDED`.
+- **Pill Inputs:** `height: 43px`, fill `#DADADA`, `borderRadius: 30px`, `16px` Regular `#000000`, `padding-left: 14px`.
+- **Field Labels:** `10px` Light UPPERCASE `#5C5C5C` above each pill.
+- **Split-Pill Dropdowns (`Gender`, `Blood Group`, `Shift`, `Status`, `Trainer`):** Left pill `borderRadius: 30px 4px 4px 30px`, `3px` gap, right arrow button `33×43` `borderRadius: 4px 30px 30px 4px`, fill `#DADADA`.
+

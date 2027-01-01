@@ -30,8 +30,10 @@ import java.util.List;
 public class App extends Application {
 
     private static final List<String> BUNDLED_FONTS = List.of(
-            "/fonts/GoogleSansFlex-Regular.ttf",
+            "/fonts/GoogleSansFlex-Thin.ttf",
+            "/fonts/GoogleSansFlex-ExtraLight.ttf",
             "/fonts/GoogleSansFlex-Light.ttf",
+            "/fonts/GoogleSansFlex-Regular.ttf",
             "/fonts/GoogleSansFlex-SemiBold.ttf",
             "/fonts/GoogleSansFlex-Bold.ttf",
             "/fonts/MaterialSymbolsRounded.ttf"

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS trainers (
     joining_date DATE NOT NULL,
     monthly_fee DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     status VARCHAR(20) NOT NULL DEFAULT 'Active',
+    photo_path VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

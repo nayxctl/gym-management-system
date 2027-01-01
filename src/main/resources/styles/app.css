@@ -353,3 +353,149 @@
 .quick-add-item:hover {
     -fx-background-color: #EDEDED;
 }
+
+/* Figma Member Table (#19:29) */
+.search-pill-box {
+    -fx-background-color: #DEDEDE;
+    -fx-background-radius: 68px;
+    -fx-padding: 6px 16px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+}
+
+.search-pill-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: "Google Sans Flex";
+    -fx-font-size: 12px;
+    -fx-text-fill: #000000;
+    -fx-prompt-text-fill: #5C5C5C;
+}
+
+.filter-pill-btn {
+    -fx-background-color: #DEDEDE;
+    -fx-background-radius: 43px;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-width: 36px;
+    -fx-max-height: 36px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.filter-pill-btn:hover {
+    -fx-background-color: #D2D2D2;
+}
+
+.figma-table {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-table-cell-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.figma-table .column-header-background {
+    -fx-background-color: transparent;
+}
+
+.figma-table .column-header-background .filler {
+    -fx-background-color: transparent;
+}
+
+.figma-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4px 10px 8px 10px;
+}
+
+.figma-table .column-header .label {
+    -fx-font-family: "Google Sans Flex Light";
+    -fx-font-size: 10px;
+    -fx-text-fill: #5C5C5C;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.figma-table .table-row-cell {
+    -fx-background-color: #E6E6E6;
+    -fx-background-radius: 4px;
+    -fx-background-insets: 0 0 5px 0;
+    -fx-cell-size: 60px;
+    -fx-border-color: transparent;
+}
+
+.figma-table .table-row-cell:empty {
+    -fx-background-color: transparent;
+}
+
+.figma-table .table-row-cell:hover {
+    -fx-background-color: #DEDEDE;
+}
+
+.figma-table .table-row-cell:selected {
+    -fx-background-color: #D4ECFF;
+}
+
+.figma-table .table-cell {
+    -fx-font-family: "Google Sans Flex Light";
+    -fx-font-size: 14px;
+    -fx-text-fill: #000000;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10px 5px 10px;
+    -fx-border-color: transparent;
+}
+
+.figma-table .virtual-flow .scroll-bar:vertical,
+.figma-table .virtual-flow .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+/* Figma Member Info / Add Member (#28:751) */
+.field-label-upper {
+    -fx-font-family: "Google Sans Flex Light";
+    -fx-font-size: 10px;
+    -fx-text-fill: #5C5C5C;
+}
+
+.pill-input-dadada {
+    -fx-background-color: #DADADA;
+    -fx-background-radius: 30px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 30px;
+    -fx-padding: 0px 14px;
+    -fx-pref-height: 43px;
+    -fx-min-height: 43px;
+    -fx-font-family: "Google Sans Flex";
+    -fx-font-size: 16px;
+    -fx-text-fill: #000000;
+    -fx-prompt-text-fill: #7C7C7C;
+}
+
+.pill-input-dadada:focused {
+    -fx-border-color: #00AAFF;
+    -fx-border-width: 1.5px;
+}
+
+.date-picker.pill-input-dadada {
+    -fx-padding: 0px 8px;
+}
+
+.date-picker.pill-input-dadada > .text-field {
+    -fx-background-color: transparent;
+    -fx-padding: 0px 6px;
+    -fx-font-family: "Google Sans Flex";
+    -fx-font-size: 16px;
+    -fx-text-fill: #000000;
+}
+
+.combo-box.pill-input-dadada {
+    -fx-padding: 0px 8px;
+}
+
+.combo-box.pill-input-dadada .list-cell {
+    -fx-font-family: "Google Sans Flex";
+    -fx-font-size: 16px;
+    -fx-text-fill: #000000;
+    -fx-background-color: transparent;
+}
+

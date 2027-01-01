@@ -66,8 +66,8 @@ public final class TrainerDao {
     }
 
     public void insert(Trainer t) throws SQLException {
-        String sql = "INSERT INTO trainers (trainer_code, name, gender, email, phone, date_of_birth, specialty, shift, joining_date, monthly_fee, status) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO trainers (trainer_code, name, gender, email, phone, date_of_birth, specialty, shift, joining_date, monthly_fee, status, photo_path) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, t.getTrainerCode());
@@ -85,6 +85,7 @@ public final class TrainerDao {
             ps.setDate(9, Date.valueOf(t.getJoiningDate()));
             ps.setBigDecimal(10, t.getMonthlyFee());
             ps.setString(11, t.getStatus());
+            ps.setString(12, t.getPhotoPath());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -95,7 +96,7 @@ public final class TrainerDao {
     }
 
     public void update(Trainer t) throws SQLException {
-        String sql = "UPDATE trainers SET name=?, gender=?, email=?, phone=?, date_of_birth=?, specialty=?, shift=?, joining_date=?, monthly_fee=?, status=? "
+        String sql = "UPDATE trainers SET name=?, gender=?, email=?, phone=?, date_of_birth=?, specialty=?, shift=?, joining_date=?, monthly_fee=?, status=?, photo_path=? "
                 + "WHERE id=?";
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -113,7 +114,8 @@ public final class TrainerDao {
             ps.setDate(8, Date.valueOf(t.getJoiningDate()));
             ps.setBigDecimal(9, t.getMonthlyFee());
             ps.setString(10, t.getStatus());
-            ps.setInt(11, t.getId());
+            ps.setString(11, t.getPhotoPath());
+            ps.setInt(12, t.getId());
             ps.executeUpdate();
         }
     }
@@ -142,6 +144,7 @@ public final class TrainerDao {
         t.setJoiningDate(join != null ? join.toLocalDate() : null);
         t.setMonthlyFee(rs.getBigDecimal("monthly_fee"));
         t.setStatus(rs.getString("status"));
+        t.setPhotoPath(rs.getString("photo_path"));
         return t;
     }
 }
